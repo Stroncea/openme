@@ -286,6 +286,7 @@ button.hint{border:0;cursor:pointer}
     <div class="a" style="--d:0"><p class="kick">дресс-код</p><h2>Палитра праздника</h2></div>
     <div class="pal" id="pal"></div>
     <div class="card a" style="--d:3"><p class="tx">Будем рады, если ты поддержишь наши цвета: оттенки зелени и&nbsp;шоколада, бежевый, чёрный или нежные акценты — розовый, жёлтый, голубой.</p></div>
+    <div class="card warm a" style="--d:4"><p class="tx">Наш праздник пройдёт под открытым небом, поэтому рекомендуем заранее продумать свой образ, чтобы даже с&nbsp;наступлением вечера тебе было уютно и&nbsp;тепло.</p></div>
     <span role="button" tabindex="0" class="hint next a" style="--d:5">Листай дальше <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i></span>
   </div>
 </section>
@@ -352,7 +353,7 @@ button.hint{border:0;cursor:pointer}
   <div class="ov how" id="ovHow"><div class="safe">
     <h2>Как играть</h2>
     <div class="pic"><div class="howrow">
-      <div><svg viewBox="0 0 24 24" fill="none" stroke="var(--deep)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 4"/></svg>Води пальцем по экрану — Комета бегает</div>
+      <div><svg viewBox="0 0 24 24" fill="none" stroke="var(--deep)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 4"/></svg>Води пальцем по лужайке внизу — Комета бегает</div>
       <div><svg viewBox="0 0 24 24" fill="none" stroke="var(--deep)" stroke-width="1.6" stroke-linecap="round"><path d="M12 3v12M8 11l4 4 4-4"/><circle cx="12" cy="20" r="2"/></svg>Лови всё, что скатывается со столов</div>
     </div><p class="tx">Поймай 20 вкусняшек. Три промаха — и игра окончена.</p></div>
     <button class="btn rose wide" id="gGo">Поехали!</button>
@@ -887,6 +888,11 @@ input[type=text],textarea{border:2.5px solid var(--deep)}
 #toast{position:absolute;left:6cqw;right:6cqw;top:calc(env(safe-area-inset-top) + 54px);z-index:40;padding:13px 18px;border:var(--bd);border-radius:20px;background:var(--yel);color:var(--deep);box-shadow:4px 4px 0 var(--deep);font:700 14px/1.35 var(--fb);text-align:center;opacity:0;scale:.9;visibility:hidden;transition:opacity .25s,scale .35s cubic-bezier(.2,1.8,.4,1),visibility 0s .3s}
 #toast.on{opacity:1;scale:1;visibility:visible;transition:opacity .25s,scale .35s cubic-bezier(.2,1.8,.4,1)}
 @container (max-height:720px){.s10 #noComment{min-height:72px}}
+
+/* v14: тёплый вечер, лужайка в игре */
+.s6 .warm{background:var(--yel)}
+@container (max-height:780px){.s6 .safe{gap:1.9cqh}.s6 .card{padding:14px 16px}.s6 .card .tx{font-size:15px;line-height:1.4}}
+@container (max-height:680px){.s6 .safe{gap:11px}.s6 .card{padding:10px 14px}.s6 .card .tx{font-size:14px;line-height:1.34}.s6 .pal{gap:8px}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/d3-array@3.2.4/dist/d3-array.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/d3-geo@3.1.1/dist/d3-geo.min.js"></script>
@@ -1108,10 +1114,10 @@ slotReset();
 /* =============== 8. игра с Кометой =============== */
 const S8=$('#s8'), gc=$('#game'), gx=gc.getContext('2d'); const GOAL=20, LIVES=3;
 const imgO=new Image(), imgC=new Image(); imgO.src='img/dog-open.webp'; imgC.src='img/dog-closed.webp';
-const MOUTH={x:.74,y:.26}; let GW=0,GH=0, playing=false;
+const MOUTH={x:.74,y:.26}; let GW=0,GH=0,GY=0, playing=false, tipA=1;
 const dog={x:0,w:0,h:0,tilt:0,open:false,chompT:0,bounce:0,target:0};
-const gResize2=()=>{ const d=Math.min(devicePixelRatio||1,2); GW=app.clientWidth; GH=app.clientHeight; gc.width=GW*d; gc.height=GH*d; gx.setTransform(d,0,0,d,0,0); dog.h=Math.min(GH*.26,270); dog.w=dog.h*431/520; if(!dog.x) dog.x=dog.target=GW/2; buildTables(); };
-const mouth=()=>({x:dog.x-dog.w/2+dog.w*MOUTH.x, y:GH-dog.h*.96+dog.h*MOUTH.y+dog.bounce});
+const gResize2=()=>{ const d=Math.min(devicePixelRatio||1,2); GW=app.clientWidth; GH=app.clientHeight; GY=GH-Math.max(96,Math.min(150,GH*.16)); gc.width=GW*d; gc.height=GH*d; gx.setTransform(d,0,0,d,0,0); dog.h=Math.min(GH*.26,270); dog.w=dog.h*431/520; if(!dog.x) dog.x=dog.target=GW/2; buildTables(); };
+const mouth=()=>({x:dog.x-dog.w/2+dog.w*MOUTH.x, y:GY-dog.h*.96+dog.h*MOUTH.y+dog.bounce});
 const minX=()=>dog.w/2-dog.w*MOUTH.x+18, maxX=()=>GW-18-dog.w*MOUTH.x+dog.w/2;
 /* вкусняшки: рисуем один раз в полуреалистичном стиле */
 const sprite=(fn,s=120)=>{ const c=document.createElement('canvas'); c.width=c.height=s; const g=c.getContext('2d'); g.translate(s/2,s/2); fn(g,s/2); return c; };
@@ -1143,7 +1149,7 @@ const TREATS={
 delete TREATS.mandarin; delete TREATS.leg; const KINDS=Object.keys(TREATS);
 /* столешницы */
 let tables=[], tablesC=null;
-const buildTables=()=>{ tables=[{x1:-10,y1:GH*.22,x2:GW*.36,y2:GH*.3,dir:1},{x1:-10,y1:GH*.42,x2:GW*.32,y2:GH*.5,dir:1},{x1:GW+10,y1:GH*.22,x2:GW*.64,y2:GH*.3,dir:-1},{x1:GW+10,y1:GH*.42,x2:GW*.68,y2:GH*.5,dir:-1}];
+const buildTables=()=>{ const T1=Math.max(GH*.185,128); tables=[{x1:-10,y1:T1,x2:GW*.36,y2:T1+GH*.077,dir:1},{x1:-10,y1:GH*.37,x2:GW*.32,y2:GH*.448,dir:1},{x1:GW+10,y1:T1,x2:GW*.64,y2:T1+GH*.077,dir:-1},{x1:GW+10,y1:GH*.37,x2:GW*.68,y2:GH*.448,dir:-1}];
   const d=Math.min(devicePixelRatio||1,2); tablesC=document.createElement('canvas'); tablesC.width=GW*d; tablesC.height=GH*d; const g=tablesC.getContext('2d'); g.scale(d,d);
   tables.forEach(t=>{ const L=Math.hypot(t.x2-t.x1,t.y2-t.y1), a=Math.atan2(t.y2-t.y1,t.x2-t.x1), th=22; g.save(); g.translate(t.x1,t.y1); g.rotate(a);
     g.fillStyle='rgba(60,40,20,.18)'; g.beginPath(); g.roundRect(0,th+4,L,10,5); g.fill();
@@ -1165,27 +1171,32 @@ let gdrag=null;
 gc.addEventListener('pointerdown',e=>{ if(!playing)return; gdrag={x:e.clientX,d0:dog.x}; });
 gc.addEventListener('pointermove',e=>{ if(gdrag) dog.target=Math.max(minX(),Math.min(maxX(),gdrag.d0+(e.clientX-gdrag.x)*1.15)); });
 addEventListener('pointerup',()=>gdrag=null);
+const lawn=dt=>{ const y=GY-6; gx.save(); gx.beginPath(); gx.moveTo(-10,GH+10); gx.lineTo(-10,y+4); const n=7,w=(GW+20)/n; for(let i=0;i<n;i++) gx.quadraticCurveTo(-10+w*(i+.5),y-(i%2?3:9),-10+w*(i+1),y+4); gx.lineTo(GW+10,GH+10); gx.closePath(); gx.fillStyle='#a9cf78'; gx.fill(); gx.strokeStyle='#1f3a24'; gx.lineWidth=3; gx.stroke();
+  gx.lineWidth=2.5; gx.lineCap='round'; gx.strokeStyle='#4f7a35'; [[.08,.3],[.27,.74],[.9,.28],[.74,.8],[.06,.82],[.95,.72]].forEach(([a,b])=>{ const x=GW*a,q=y+(GH-y)*b; gx.beginPath(); gx.moveTo(x-6,q-8); gx.quadraticCurveTo(x-4,q-3,x-2,q); gx.moveTo(x,q-11); gx.lineTo(x,q); gx.moveTo(x+6,q-8); gx.quadraticCurveTo(x+4,q-3,x+2,q); gx.stroke(); });
+  tipA+=((playing&&score>=3?0:1)-tipA)*Math.min(1,dt*3); if(tipA>.02){ const c=GW/2,q=y+(GH-y)*.5; gx.globalAlpha=tipA; gx.fillStyle='#1f3a24'; gx.font=`700 15px ${TH.fb}`; gx.textAlign='center'; gx.textBaseline='middle'; const t='Води пальцем здесь', h=gx.measureText(t).width/2+16; gx.fillText(t,c,q); gx.strokeStyle='#1f3a24'; gx.lineWidth=2.5; [-1,1].forEach(d=>{ const x=c+d*h; gx.beginPath(); gx.moveTo(x,q); gx.lineTo(x+d*22,q); gx.moveTo(x+d*15,q-6); gx.lineTo(x+d*22,q); gx.lineTo(x+d*15,q+6); gx.stroke(); }); }
+  gx.restore(); };
 const gTick=dt=>{
   const old=dog.x; dog.x+=(dog.target-dog.x)*Math.min(1,dt*18); const vx=(dog.x-old)/Math.max(dt,.001); dog.tilt+=(Math.max(-.2,Math.min(.2,vx/2500))-dog.tilt)*.2;
   if(playing){ spawnT-=dt; if(spawnT<=0){ const t=tables[Math.floor(Math.random()*4)], r=Math.min(GW,GH)*.09; items.push({k:KINDS[Math.floor(Math.random()*KINDS.length)],t,p:0,r,x:t.x1,y:t.y1,vx:0,vy:0,a:0,st:'roll'}); spawnT=Math.max(.55,1.5-score*.045)*(.8+Math.random()*.4); } }
   const sp=1+score*.03, m=mouth();
-  items.forEach(it=>{ if(it.st==='roll'){ const t=it.t; it.p+=dt*.5*sp; it.x=t.x1+(t.x2-t.x1)*it.p; it.y=t.y1+(t.y2-t.y1)*it.p-it.r*.45; it.a+=t.dir*dt*sp*2.2; if(it.p>=1){ it.st='fall'; it.vx=t.dir*(40+Math.random()*90)*sp; it.vy=60*sp; } }
-    else { it.vy+=(300+80*sp)*dt; it.x+=it.vx*dt; it.y+=it.vy*dt; it.a+=it.vx*dt*.02; } });
+  items.forEach(it=>{ if(it.st==='roll'){ const t=it.t; it.p+=dt*.5*sp; it.x=t.x1+(t.x2-t.x1)*it.p; it.y=t.y1+(t.y2-t.y1)*it.p-it.r*.45; it.a+=t.dir*dt*sp*2.2; if(it.p>=1){ it.st='fall'; it.vx=t.dir*(40+Math.random()*90)*sp; it.vy=43*sp; } }
+    else { it.vy+=(300+80*sp)*.72*dt; it.x+=it.vx*dt; it.y+=it.vy*dt; it.a+=it.vx*dt*.02; } });
   const near=items.some(it=>it.st==='fall'&&Math.abs(it.x-m.x)<dog.w*.32&&it.y>m.y-dog.h*.8&&it.y<m.y+12);
   dog.chompT=Math.max(0,dog.chompT-dt); dog.open=near&&dog.chompT<=0;
   items=items.filter(it=>{ if(it.st!=='fall') return true;
     if(Math.abs(it.y-m.y)<it.r*.7+8&&Math.abs(it.x-m.x)<dog.w*.17+it.r*.35&&playing){ dog.chompT=.13; dog.bounce=10; score++; ghud(); vib(10); SFX.crunch();
       for(let i=0;i<7;i++) crumbs.push({x:m.x,y:m.y,vx:(Math.random()-.5)*160,vy:-60-Math.random()*160,l:0}); texts.push({x:m.x,y:m.y-30,t:0,s:['ам!','ням!','хрум!','ещё!'][score%4]}); if(score>=GOAL) gEnd(true); return false; }
-    if(it.y>GH-it.r*.4){ if(playing){ lives--; ghud(); SFX.error(); const h=$('#hurt'); h.classList.remove('go'); void h.offsetWidth; h.classList.add('go'); vib([40,40,40]); splats.push({x:it.x,k:it.k,r:it.r,t:0}); texts.push({x:it.x,y:GH-60,t:0,s:'ой!',miss:1}); if(lives<=0) gEnd(false); } return false; }
+    if(it.y>GY+4){ if(playing){ lives--; ghud(); SFX.error(); const h=$('#hurt'); h.classList.remove('go'); void h.offsetWidth; h.classList.add('go'); vib([40,40,40]); splats.push({x:it.x,k:it.k,r:it.r,t:0}); texts.push({x:it.x,y:GY-50,t:0,s:'ой!',miss:1}); if(lives<=0) gEnd(false); } return false; }
     return true; });
   dog.bounce*=Math.pow(.0005,dt); crumbs.forEach(c=>{ c.vy+=600*dt; c.x+=c.vx*dt; c.y+=c.vy*dt; c.l+=dt; }); crumbs=crumbs.filter(c=>c.l<.8);
   texts.forEach(t=>t.t+=dt); texts=texts.filter(t=>t.t<.9); splats.forEach(s=>s.t+=dt); splats=splats.filter(s=>s.t<1.4);
   gx.clearRect(0,0,GW,GH); if(tablesC) gx.drawImage(tablesC,0,0,GW,GH);
   const drawT=(it,sc=1,al=1)=>{ const s=TREATS[it.k], sz=it.r*2.2*sc; gx.save(); gx.globalAlpha=al; gx.translate(it.x,it.y); gx.rotate(it.a); gx.drawImage(s,-sz/2,-sz/2,sz,sz); gx.restore(); };
-  splats.forEach(s=>{ gx.save(); gx.globalAlpha=1-s.t/1.4; gx.translate(s.x,GH-s.r*.25); gx.scale(1,.5); gx.drawImage(TREATS[s.k],-s.r*1.1,-s.r*1.1,s.r*2.2,s.r*2.2); gx.restore(); });
   items.forEach(it=>drawT(it));
   crumbs.forEach(c=>{ gx.globalAlpha=1-c.l/.8; gx.fillStyle='#e9d3b0'; gx.beginPath(); gx.arc(c.x,c.y,2.5,0,7); gx.fill(); }); gx.globalAlpha=1;
-  const img=dog.open?imgO:imgC; if(img.complete&&img.naturalWidth){ gx.save(); gx.translate(dog.x,GH+dog.bounce); gx.rotate(dog.tilt); gx.drawImage(img,-dog.w/2,-dog.h*.96,dog.w,dog.h); gx.restore(); }
+  const img=dog.open?imgO:imgC; if(img.complete&&img.naturalWidth){ gx.save(); gx.translate(dog.x,GY+dog.bounce); gx.rotate(dog.tilt); gx.drawImage(img,-dog.w/2,-dog.h*.96,dog.w,dog.h); gx.restore(); }
+  lawn(dt);
+  splats.forEach(s=>{ gx.save(); gx.globalAlpha=1-s.t/1.4; gx.translate(s.x,GY+14); gx.scale(1,.5); gx.drawImage(TREATS[s.k],-s.r*1.1,-s.r*1.1,s.r*2.2,s.r*2.2); gx.restore(); });
   texts.forEach(t=>{ gx.globalAlpha=1-t.t/.9; gx.font=`${TH.fw} 20px ${TH.fh}`; gx.textAlign='center'; gx.fillStyle=t.miss?TH.txt[1]:TH.txt[0]; gx.fillText(t.s,t.x,t.y-t.t*50); }); gx.globalAlpha=1; };
 
 /* =============== 9. трансфер: перезапуск анимации при входе =============== */
