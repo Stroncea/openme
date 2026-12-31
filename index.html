@@ -429,7 +429,7 @@ textarea:focus{outline:none;border-color:var(--rose)}
       <img class="shot a" style="--d:0" src="img/us-stand.jpg" alt="Мы держимся за руки">
       <h2 class="a" style="--d:0">Сможешь ли ты присутствовать на нашей свадьбе?</h2>
       <p class="tx a" style="--d:1">Ответь, пожалуйста, до 1 апреля 2027 года — так нам будет проще всё подготовить.</p>
-      <div class="btns a" style="--d:2"><button class="btn green wide" id="yesB">Да, конечно буду!</button><button class="btn light wide" id="noB">К сожалению, не получится</button></div>
+      <div class="btns a" style="--d:2"><button class="btn rose wide" id="yesB">Да, конечно буду!</button><button class="btn light wide" id="noB">К сожалению, не получится</button></div>
     </div>
     <div class="no">
       <h2>Очень жаль!</h2>
@@ -643,9 +643,9 @@ input[type=text],textarea{border:2.5px solid var(--deep)}
 .cdw div:nth-child(1){background:var(--yel)}.cdw div:nth-child(2){background:var(--rose)}.cdw div:nth-child(3){background:var(--p2)}
 .card .kick,.sum dt,.qn{color:var(--rose3)}
 .sample{color:inherit}
-#app:has(:is(.s2,.s4,.s7,.s10,.s12).on) #dots i{border-color:var(--cream)}
-#app:has(:is(.s2,.s4,.s7,.s10,.s12).on) #dots i.done{background:var(--cream)}
-#app:has(:is(.s2,.s4,.s7,.s10,.s12).on) #dots i:not(.done):not(.cur){background:transparent}
+#app:has(:is(.s2,.s4,.s7,.s12).on) #dots i{border-color:var(--cream)}
+#app:has(:is(.s2,.s4,.s7,.s12).on) #dots i.done{background:var(--cream)}
+#app:has(:is(.s2,.s4,.s7,.s12).on) #dots i:not(.done):not(.cur){background:transparent}
 /* наши фото */
 .shot{align-self:center;flex:none;height:min(58cqw,29cqh);aspect-ratio:4/3;object-fit:cover;border:7px solid var(--cream);outline:var(--bd);border-radius:22px;box-shadow:6px 6px 0 3px var(--deep);rotate:-2deg;display:block}
 .s2 .shot{margin-bottom:3.4cqh}.s2 .safe{justify-content:center}.s2 h2{font-size:min(10cqw,5.4cqh)!important}
@@ -893,6 +893,13 @@ input[type=text],textarea{border:2.5px solid var(--deep)}
 .s6 .warm{background:var(--yel)}
 @container (max-height:780px){.s6 .safe{gap:1.9cqh}.s6 .card{padding:14px 16px}.s6 .card .tx{font-size:15px;line-height:1.4}}
 @container (max-height:680px){.s6 .safe{gap:11px}.s6 .card{padding:10px 14px}.s6 .card .tx{font-size:14px;line-height:1.34}.s6 .pal{gap:8px}}
+
+/* v15: «Сможешь ли ты…» — свежий фисташковый */
+.s10{background:#b9dd8b;color:var(--deep)}.s10::before{background:repeating-conic-gradient(#c8e69f 0 9deg,transparent 9deg 18deg)}
+#app:has(.s10.on) #dots i{border-color:var(--deep)}
+#app:has(.s10.on) #dots i.done{background:var(--deep)}
+#app:has(.s10.on) #dots i:not(.done):not(.cur){background:var(--cream)}
+#app:has(.s10.on.sent) #dots i.cur~i{display:none}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/d3-array@3.2.4/dist/d3-array.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/d3-geo@3.1.1/dist/d3-geo.min.js"></script>
@@ -1265,7 +1272,8 @@ const slides=$$('.slide'), N=slides.length; let cur=0, anim=null, drag=null;
 $('#dots').innerHTML=slides.map(()=>'<i></i>').join(''); const dotsI=$$('#dots i');
 const dots=()=>dotsI.forEach((d,i)=>{ d.className=i<cur?'done':i===cur?'cur':''; });
 const W=()=>app.clientWidth, shade=(el,v)=>el.style.setProperty('--sh',v);
-const place=(dir,p)=>{ const a=slides[cur], b=slides[cur+dir], w=W();
+const near=dir=>dir>0&&slides[cur]===S10&&S10.classList.contains('said-no')?null:slides[cur+dir];
+const place=(dir,p)=>{ const a=slides[cur], b=near(dir), w=W();
   if(!b){ a.style.transform=`translateX(${-dir*p*w*.18}px)`; return; } b.classList.add('on');
   const S=(e,o,t,z=0)=>{ e.style.transformOrigin=o; e.style.transform=t; e.style.zIndex=z; };
   if(TH.move==='depth'){ if(dir>0){ S(a,'50% 50%',`scale(${1-.14*p})`,1); S(b,'50% 50%',`translateX(${(1-p)*w}px)`,2); shade(a,p*.4); shade(b,0); } else { S(a,'50% 50%',`translateX(${p*w}px)`,2); S(b,'50% 50%',`scale(${.86+.14*p})`,1); shade(b,(1-p)*.4); shade(a,0); } return; }
@@ -1285,7 +1293,7 @@ const enter=()=>{ setTimeout(()=>placeAll(),0); const s=slides[cur]; planT.forEa
   if(!s.classList.contains('s8') && playing){ playing=false; ov('ovIntro'); } };
 const commit=dir=>{ cur+=dir; reset(); dots(); enter(); };
 let planT=[];
-const go=dir=>{ if(drag||!slides[cur+dir]) return; SFX.swoosh(dir); animate(dir,0,1,()=>commit(dir)); };
+const go=dir=>{ if(drag||!near(dir)) return; SFX.swoosh(dir); animate(dir,0,1,()=>commit(dir)); };
 app.addEventListener('click',e=>{ if(e.target.closest('.hint.next')) go(1); });
 /* надписи на фоне: каждая встаёт в ближайшее свободное место */
 const placeWords=(sec,sel,obs)=>{ const W0=sec.clientWidth,H0=sec.clientHeight; if(!W0) return;
@@ -1313,9 +1321,9 @@ app.addEventListener('pointerdown',e=>{ if(e.target.closest('input,textarea,butt
 app.addEventListener('pointermove',e=>{ if(!drag||e.pointerId!==drag.id) return; const dx=e.clientX-drag.x, dy=e.clientY-drag.y;
   if(!drag.on){ if(Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)*1.2){ drag.on=true; try{app.setPointerCapture(e.pointerId)}catch(err){} } else if(Math.abs(dy)>12){ drag=null; return; } else return; }
   const now=performance.now(); drag.v=(e.clientX-drag.lx)/Math.max(1,now-drag.lt); drag.lx=e.clientX; drag.lt=now;
-  const dir=dx<0?1:-1; let p=Math.min(1,Math.abs(dx)/W()); if(!slides[cur+dir]) p*=.35; if(drag.dir&&drag.dir!==dir) reset(); drag.dir=dir; drag.p=p; place(dir,p); });
+  const dir=dx<0?1:-1; let p=Math.min(1,Math.abs(dx)/W()); if(!near(dir)) p*=.35; if(drag.dir&&drag.dir!==dir) reset(); drag.dir=dir; drag.p=p; place(dir,p); });
 const release=()=>{ if(!drag) return; const d=drag; drag=null; if(!d.on) return; const dir=d.dir, p=d.p||0, fast=Math.abs(d.v)>.45&&Math.sign(-d.v)===dir;
-  if(slides[cur+dir]&&(p>.28||fast)) SFX.swoosh(dir), animate(dir,p,1,()=>commit(dir)); else animate(dir,p,0,reset); };
+  if(near(dir)&&(p>.28||fast)) SFX.swoosh(dir), animate(dir,p,1,()=>commit(dir)); else animate(dir,p,0,reset); };
 app.addEventListener('pointerup',release); app.addEventListener('pointercancel',release);
 
 /* =============== общий цикл и размеры =============== */
